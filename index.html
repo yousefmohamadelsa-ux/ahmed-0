@@ -260,4 +260,46 @@
 
     function updateGateUI(state) {
       if (state === "OPEN") {
-        gateState.textContent = "
+        gateState.textContent = "مفتوحة (OPEN)";
+        gateState.classList.add("open");
+      } else {
+        gateState.textContent = "مغلقة (CLOSED)";
+        gateState.classList.remove("open");
+      }
+    }
+
+    clearLogBtn.addEventListener("click", () => {
+      logList.innerHTML = "";
+    });
+
+    async function sendGateCommand(newState, arabicLabel) {
+      try {
+        await set(commandRef, newState);
+        addLog(`تم إرسال أمر: ${arabicLabel} (${newState})`);
+      } catch (err) {
+        addLog(`خطأ في إرسال الأمر: ${err.message}`);
+      }
+    }
+
+    openBtn.addEventListener("click", () => {
+      sendGateCommand("OPEN", "فتح البوابة");
+    });
+
+    closeBtn.addEventListener("click", () => {
+      sendGateCommand("CLOSED", "قفل البوابة");
+    });
+
+    onValue(
+      commandRef,
+      (snapshot) => {
+        const val = snapshot.val() || "CLOSED";
+        updateGateUI(val);
+        addLog(`تحديث الحالة من السحابة: ${val}`);
+      },
+      (error) => {
+        addLog(`خطأ في قراءة قاعدة البيانات: ${error.message}`);
+      }
+    );
+  </script>
+</body>
+</html>
